@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+process.env.JWT_SECRET = randomBytes(32).toString("hex");
 process.env.NODE_ENV = "test";
 process.env.ALLOW_CORS_ORIGIN = "http://localhost";
 
@@ -321,6 +324,20 @@ async function runBackendTests() {
       ).status,
       200,
     );
+    assert.equal((await api("/api/devices")).status, 401);
+    const session = verifyToken(httpToken);
+    assert.ok(session);
+    const expired = jwt.sign(
+      { userId: session.userId, email: session.email },
+      process.env.JWT_SECRET!,
+      {
+        jwtid: session.sessionId,
+        issuer: "financeiq-api",
+        audience: "financeiq-client",
+        expiresIn: -1,
+      },
+    );
+    assert.equal((await api("/api/devices", expired)).status, 401);
     const upload = {
       deviceId: "http-device",
       records: [

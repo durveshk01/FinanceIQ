@@ -5,6 +5,8 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "npm --prefix .. run lint -- render-backend/src",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
     "test": "tsx src/index.test.ts"
