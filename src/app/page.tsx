@@ -456,7 +456,10 @@ export default function Home() {
           if (res.ok) {
             const data = await res.json();
             if (typeof data.answer === "string" && data.answer.trim())
-              answer = data.answer;
+              answer =
+                typeof data.notice === "string"
+                  ? `${data.notice}\n\n${data.answer}`
+                  : data.answer;
           }
         } catch {
           // The on-device answer remains available during network outages.
