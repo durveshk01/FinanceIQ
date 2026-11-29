@@ -60,8 +60,11 @@ jobs:
           FINANCEIQ_KEY_ALIAS: ${{ secrets.FINANCEIQ_KEY_ALIAS }}
           FINANCEIQ_KEY_PASSWORD: ${{ secrets.FINANCEIQ_KEY_PASSWORD }}
         run: npm run build:android -- --release
-      - name: Verify APK signature
-        run: '"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs dist/android/FinanceIQ-release.apk'
+      - name: Verify the APK and its release signing certificate
+        run: |
+          signature=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs dist/android/FinanceIQ-release.apk)
+          echo "$signature"
+          grep -Fxq "Signer #1 certificate SHA-256 digest: 52a59142d5ed3d63f2de5631f2d272cf14e6b1faab9a31f07a4a2d40957f90fd" <<< "$signature"
       - name: Verify static client workflows
         run: |
           npx playwright install --with-deps chromium
