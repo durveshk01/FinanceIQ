@@ -1,96 +1,66 @@
 # FinanceIQ
 
-Local-first statement analysis for web and Android. Import PDF (text, scanned, or password-protected), CSV, XLSX, and TXT; review transactions, reconcile balances, inspect recurring payments, model savings, and export reports.
+Import a bank statement and see where your money went, which payments repeat, and how a change in spending would affect your savings. FinanceIQ runs in the browser and on Android. The demo works without an account or API key.
 
-- Web: https://finance-iq-olive.vercel.app
-- Source: https://github.com/durveshk01/FinanceIQ
-- Android downloads: https://github.com/durveshk01/FinanceIQ/releases
-- Verification and known limitations: [AUDIT_REPORT.md](AUDIT_REPORT.md)
+**[Open FinanceIQ](https://finance-iq-olive.vercel.app)** · **[Download for Android](https://github.com/durveshk01/FinanceIQ/releases/latest)** · **[Try a sample statement](sample-data/)**
 
-## Actual architecture
+[![Web checks and Android build](https://github.com/durveshk01/FinanceIQ/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/durveshk01/FinanceIQ/actions/workflows/ci.yml)
 
-| Component        | Implementation                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| Web              | Next.js 16.4.6, React 19.2.4, TypeScript, Tailwind 4                                                          |
-| Android          | Capacitor 8, bundled static web client, native picker/files/share integration                                 |
-| Parsing          | PDF.js, bundled English Tesseract OCR, ExcelJS, CSV/text parsers                                              |
-| Local data       | IndexedDB reports; localStorage settings, bearer token, rules, and legacy goals; localStorage report fallback |
-| Optional backend | Express/TypeScript, bcrypt passwords, seven-day JWTs with persisted revocable sessions                        |
-| Backend storage  | Single-instance JSON file store, atomic snapshot replacement; **not PostgreSQL**                              |
-| Coach            | Deterministic local answers; optional server-side OpenAI on web only                                          |
+![FinanceIQ dashboard for the synthetic six-month statement, showing income, spending, net savings and spending by category](docs/images/financeiq-overview.png)
 
-No account or backend is required for local processing. Android bundles its workers, fonts, and English OCR data. A web browser needs to load the application/assets before using them; this is not a service-worker PWA with guaranteed offline cold starts.
+## Try it in a minute
 
-## Features
+1. Open the web app and select **Explore Verified Demo** to try the built-in ledger. To reproduce the screenshot, save the six-month CSV and select **Import Statement**. [Download sample CSV](https://raw.githubusercontent.com/durveshk01/FinanceIQ/main/sample-data/financeiq-demo-statement.csv)
+2. The CSV produces **108 transactions**, **₹10,23,520 income**, **₹7,85,342 expenses** and **₹2,38,178 net savings**. Open **Transactions** to inspect a row, then **Subscriptions** to review recurring payments.
+3. Under **Forecast & Goals**, change a spending or income slider and compare the **Custom What-If** result. Under **Exports**, download the ledger or a portable backup.
 
-- Multi-file overlap deduplication, separate debit/credit columns, date validation, running balances, and internal-transfer exclusion from spending.
-- Searchable, filtered, paginated ledger with manual entry and exclusion controls.
-- Ten charts, explainable health scoring, forecasts with chronological validation, and five spending scenarios.
-- Editable/custom goals preserved when reports are recomputed.
-- On-device CSV, XLSX, PDF, and JSON export; portable backup/restore without authentication secrets.
-- Explicit cloud consent, server-backed sign-out, device management, and cloud account deletion.
+The smaller PDF and Excel samples contain the same four transactions. Import either in a fresh report to see a closing balance of **₹11,579.50**. [PDF](sample-data/financeiq-sample.pdf) · [Excel](sample-data/financeiq-sample.xlsx)
 
-Parsing is heuristic, not a guarantee for every bank layout or OCR image. Review low-confidence rows and reconciliation warnings. Forecasts, subscription candidates, and health scores are estimates, not regulated financial advice.
+## How it works
+
+| Stage                | Implementation                                                                                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Read the statement   | PDF.js reads positioned text and English Tesseract OCR handles scanned pages. ExcelJS reads workbooks. CSV and text parsers handle separate debit and credit columns.                         |
+| Reconcile the ledger | The TypeScript engine deduplicates overlapping imports, preserves running balances and excludes internal transfers from spending. Review uncertain rows in the ledger.                        |
+| Explore the report   | Ten Recharts visualizations cover cash flow, categories, merchants and trends. The report includes a six-factor health score, recurring-payment estimates, goals and five spending scenarios. |
+| Save or share        | IndexedDB stores reports with a localStorage fallback. Export CSV, XLSX, PDF or JSON. Android bundles parser assets and supports native file selection and sharing.                           |
+
+**Privacy and connectivity.** Imports and the local coach run on the device by default. Android can import offline. The web app needs to load its assets first. Optional web parsing sends files to the web host. Optional OpenAI coaching requires server configuration and user consent. Optional sync sends the full report to a configured Express backend. [Data handling](PRIVACY.md)
+
+**Scope.** Parsing depends on the bank layout and scan quality. Imports support up to five files, 10 MB each, 100 PDF pages and 10,000 transactions. Review reconciliation warnings before relying on totals. Forecasts and health scores are estimates. [Implementation and historical verification](AUDIT_REPORT.md)
 
 ## Run locally
 
-Use Node 22.13+ or Node 24 LTS and npm >=10.
+Use Node.js **22.13+ on the 22.x line, or 24.x**, and npm 10 or newer.
 
 ```sh
 npm ci
-npm --prefix render-backend ci
 npm run dev
 ```
 
-Open http://localhost:3000. The synthetic CSV, PDF and XLSX files in `sample-data/` can be imported directly.
-
-For optional sync, copy `render-backend/.env.example` to `render-backend/.env`. Generate a signing secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and set `JWT_SECRET` in that private file. Start the backend in a second terminal:
+Open [localhost:3000](http://localhost:3000). For optional cloud sync, install the backend dependencies, copy `render-backend/.env.example` to `render-backend/.env`, and set a private `JWT_SECRET` of at least 32 characters. Keep the same secret across restarts.
 
 ```sh
+npm --prefix render-backend ci
 npm --prefix render-backend run dev
 ```
 
-Configure its URL in **Privacy & Sync**, sign in, then separately enable uploads. Disabling local-only mode allows server-assisted web parsing. Android always parses locally. OpenAI requires both server `ENABLE_OPENAI=true` and user consent; an API key alone does not activate billable calls.
+Enter the local service URL in **Privacy & Sync**. For hosting, the Render blueprint uses one service and a persistent disk for the JSON store. It requires a paid instance. The deployment guide covers the web origin, Android origin, storage and environment settings. [Deployment guide](DEPLOYMENT.md)
 
-## Validate
+## Verify and build
+
+With dependencies installed in both projects:
 
 ```sh
-npm run lint
-npm run format:check
 npm run typecheck
+npm run lint
 npm run test:all
-npm --prefix render-backend run typecheck
-npm --prefix render-backend run lint
 npm --prefix render-backend run build
 npm run build
 npx playwright install chromium
 npm run test:browser
-npm run audit:repository
-npm audit
-npm --prefix render-backend audit
 ```
 
-`test:all` runs financial-engine assertions, regression tests, ten workflow checks, and backend HTTP/storage assertions. Browser tests cover desktop and mobile viewports, encrypted/scanned PDFs, exports, backups, consent, sync, and APIs.
+The browser suite runs on desktop and at 375 px. It exercises sample imports, rendered and empty charts, goals, exports, backups and consent-based sync. A separate workflow opens the deployed site and checks the hosted UI and parsing APIs. [CI runs](https://github.com/durveshk01/FinanceIQ/actions/workflows/ci.yml) · [Production browser checks](https://github.com/durveshk01/FinanceIQ/actions/workflows/verify-live.yml)
 
-## Android
-
-Requires JDK 21, Android SDK 36, and build-tools 36.0.0. Configure `ANDROID_HOME` or ignored `android/local.properties`.
-
-```sh
-npm run build:android -- --both
-npm run test:browser:static
-npm run test:android -- --serial emulator-5560 --release
-```
-
-Signed artifacts and SHA-256 files are generated in `dist/android/`. Reuse the established release keystore; do not generate a new identity for an update. Native testing clears only the specified verification emulator's FinanceIQ data and disables its networking. See [DEPLOYMENT.md](DEPLOYMENT.md).
-
-## Limits and operations
-
-- Local import: five files, 10 MB/file, 10,000 transactions; PDFs <=100 pages.
-- XLSX: <=20 sheets, 100 columns, 512 archive entries, 32 MB actual decompressed total, 16 MB/entry.
-- Cloud: 4 MB/entity, 20 MB and 1,000 entities/account; 20 devices/sessions; 100 MB total single-instance store.
-- Sync is user-initiated report sync, not a background offline queue or automatic merge engine. Higher entity versions win; conflicts are counted.
-- Back up the persistent backend volume. Do not horizontally scale this file-store service.
-- The Render blueprint uses a **paid starter plan and persistent disk**. Deploy only with cost approval. A free ephemeral service cannot safely retain cloud accounts.
-
-See [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), and [DEPLOYMENT.md](DEPLOYMENT.md) before using real financial data.
+To build a debug APK, install JDK 21, Android SDK 36 and build-tools 36.0.0, then run `npm run build:android -- --debug`. The script exports the web client, syncs Capacitor and writes the APK and checksum to `dist/android/`. The release notes explain the signing change for existing v1.0.0 installations. [Android releases](https://github.com/durveshk01/FinanceIQ/releases) · [Security](SECURITY.md) · [MIT license](LICENSE)
