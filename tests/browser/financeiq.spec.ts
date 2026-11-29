@@ -107,6 +107,24 @@ for (const extension of ["pdf", "xlsx"]) {
   });
 }
 
+test("canceling demo replacement keeps the saved report across reloads", async ({
+  page,
+}) => {
+  await importCsv(page);
+  const prompt = page.waitForEvent("dialog");
+  const click = page
+    .getByRole("button", { name: "Explore Verified Demo" })
+    .click();
+  const dialog = await prompt;
+  expect(dialog.message()).toContain("Replace your saved report");
+  await dialog.dismiss();
+  await click;
+  await page.reload();
+  await page.getByRole("tab", { name: "Transactions", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  await expect(page.getByText("Demo Mode", { exact: true })).toHaveCount(0);
+});
+
 test("imports overlapping statements, persists exact balances, filters and excludes ledger rows", async ({
   page,
 }) => {

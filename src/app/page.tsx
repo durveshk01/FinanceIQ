@@ -304,10 +304,18 @@ export default function Home() {
   // Demo mode
   async function loadDemoData() {
     if (isRestoring || processingRef.current) return;
+    if (
+      report &&
+      !window.confirm(
+        "Replace your saved report and its goals with the sample report? Cancel to keep your report or export a backup first.",
+      )
+    )
+      return;
     const txns = demoTransactions();
     const demoRep = buildReport(txns, {
       fileNames: ["FinanceIQ_Demo_Statement.csv"],
     });
+    processingRef.current = true;
     try {
       await LocalFinanceDatabase.saveActiveReport(demoRep);
     } catch (err) {
@@ -317,6 +325,8 @@ export default function Home() {
           : "Could not save demo data on this device.",
       );
       return;
+    } finally {
+      processingRef.current = false;
     }
     setReport(demoRep);
     setIsDemoMode(true);
@@ -325,7 +335,7 @@ export default function Home() {
     setMessages([
       {
         role: "assistant",
-        content: `Demo statement loaded! Analyzed ${txns.length} transactions across 90 days. Net savings: ${formatCurrency(demoRep.totals.netSavings)} (${demoRep.totals.savingsRate}%). Health Score: ${demoRep.health.score}/100. Ask me any financial question!`,
+        content: `The sample covers ${txns.length} transactions over ${demoRep.period.totalDays} days. Net savings: ${formatCurrency(demoRep.totals.netSavings)} (${demoRep.totals.savingsRate}%). Health score: ${demoRep.health.score}/100.`,
         timestamp: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
@@ -825,8 +835,8 @@ export default function Home() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(229,9,20,0.25),rgba(255,255,255,0))]" />
           <div className="relative mx-auto max-w-5xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-4 py-1.5 text-xs font-semibold text-rose-300">
-              <ShieldCheck size={15} /> 100% On-Device Processing · Zero Cloud
-              Upload By Default
+              <ShieldCheck size={15} /> Statements are processed on your device
+              by default
             </div>
             <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl">
               Financial Intelligence Powered by Your Device.
@@ -988,9 +998,6 @@ export default function Home() {
                         Demo Mode
                       </span>
                     )}
-                    <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                      On-Device Verified
-                    </span>
                   </div>
                   <p className="text-xs text-zinc-400">
                     Period: {activeReport.period.startDate} to{" "}
@@ -2337,8 +2344,8 @@ export default function Home() {
               </h3>
               <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
                 Optional cloud sync sends your report and transactions to your
-                chosen backend over HTTPS. Original statement files stay on your
-                device.
+                chosen backend over HTTPS. On the web, turning off local-only
+                mode also allows the server to parse statement files.
               </p>
             </div>
 
@@ -2416,8 +2423,8 @@ export default function Home() {
                   Android document picker for PDF, CSV, and XLSX
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-400" /> 100%
-                  offline operation without active cellular or Wi-Fi connection
+                  <CheckCircle2 size={16} className="text-emerald-400" />{" "}
+                  Offline imports, English OCR, charts, and exports
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-emerald-400" />{" "}
@@ -2448,6 +2455,12 @@ export default function Home() {
                 <div>Offline Engine: Local V8 + WebAssembly</div>
                 <div>Local Database: IndexedDB</div>
               </div>
+              <a
+                href="https://github.com/durveshk01/FinanceIQ/releases/latest"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-500"
+              >
+                <Download size={16} /> Android download and installation notes
+              </a>
             </div>
           </div>
         </section>
@@ -2458,10 +2471,7 @@ export default function Home() {
             © {new Date().getFullYear()} FinanceIQ · AI-Powered Personal Finance
             & Bank Statement Intelligence
           </p>
-          <p className="mt-1">
-            Vercel Web Client · Render Cloud Services · Native Android Mobile
-            Client
-          </p>
+          <p className="mt-1">Web and Android · Optional cloud sync</p>
         </footer>
       </main>
     </MotionConfig>
