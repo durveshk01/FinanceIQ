@@ -2,7 +2,7 @@
 
 ## Existing web project
 
-GitHub deploys to Vercel project `finance-iq` in scope `durvesh-s-projects1`. Copy the current Production domain from the project’s Domains page. The build uses Next.js and `npm run build`.
+GitHub deploys to Vercel project `finance-iq` in scope `durvesh-s-projects1`. The repository homepage and production origin are `https://finance-iq-olive.vercel.app`. The build uses Next.js and `npm run build`.
 
 Web builds use `tsconfig.build.json` to check the application without importing verification helpers or the optional backend. The full `npm run typecheck` remains part of CI after both projects' dependencies are installed. The package's Node range supports the tested 22 and 24 LTS lines and prevents deployment from automatically selecting an untested major version.
 
@@ -27,7 +27,7 @@ Keep secrets in host environment settings, never Git. No environment variables a
 
 Vercel functions impose their own request/runtime limits (including the platform body cap). Large/scanned statements should use default **on-device** parsing rather than the optional server parser. Local imports do not pass through a function. API responses use `no-store`; rate limiting is per warm process, not distributed. Do not treat it as a durable global billing quota for public AI access.
 
-A successful Production deployment from the Git integration triggers the **Verify hosted FinanceIQ** Actions workflow. It exercises imports, charts, exports, backup/restore, chat and server-side OCR on desktop and mobile. If Vercel protects individual deployment URLs, set GitHub repository variable `FINANCEIQ_PRODUCTION_URL` to the public production origin. To run the same checks directly, use `npx playwright install chromium` and `npx tsx scripts/verify-live.ts https://YOUR-PRODUCTION-DOMAIN`.
+A successful Production deployment from the Git integration triggers the **Verify hosted FinanceIQ** Actions workflow. It exercises imports, charts, exports, backup/restore, chat and server-side OCR on desktop and mobile. It uses the public repository homepage. Set the GitHub repository variable `FINANCEIQ_PRODUCTION_URL` to override that origin if the domain changes. To run the same checks directly, use `npx playwright install chromium` and `npx tsx scripts/verify-live.ts https://YOUR-PRODUCTION-DOMAIN`.
 
 ## Optional cloud backend
 
@@ -51,7 +51,7 @@ Allowlist the stable web alias and the origins actually used by Capacitor (`http
 ### Apply the Render blueprint
 
 1. Open Render Dashboard → New → Blueprint. Select `durveshk01/FinanceIQ`, branch `main`, and the repository-root `render.yaml`. For an existing blueprint, use its Sync action.
-2. Review the Starter instance and 1 GB disk price. Apply the blueprint to provision one service. It generates `JWT_SECRET`, mounts `/var/data/financeiq`, sets `NODE_ENV=production`, `PORT=10000`, and `TRUST_PROXY_HOPS=1`. Render prompts for `ALLOW_CORS_ORIGIN`. Paste the exact production HTTPS origin followed by `,https://localhost` for Android. Omit trailing slashes.
+2. Review the Starter instance and 1 GB disk price. Apply the blueprint to provision one service. It generates `JWT_SECRET`, mounts `/var/data/financeiq`, sets `NODE_ENV=production`, `PORT=10000`, and `TRUST_PROXY_HOPS=1`. The blueprint sets `ALLOW_CORS_ORIGIN=https://finance-iq-olive.vercel.app,https://localhost`. If the public web domain changes, replace the web origin and omit trailing slashes.
 3. Copy the HTTPS URL from the Render service page. Run `curl -i https://YOUR-SERVICE.onrender.com/health`. Expect HTTP 200 and `storage: persistent-file`.
 4. In the web app open **Privacy & Sync**, enter the service URL, register a test account, allow uploads and sync a synthetic report. Restart the Render service. In a new browser profile sign in to the same account, register the device and download the report. Confirm the transaction count and closing balance.
 5. With cloud AI enabled on Vercel, disable local-only mode and allow AI sharing for a synthetic report. Ask for net savings and inspect the `/api/chat` response for `source: openai`. With the key unset, redeploy and verify the local answer and configuration notice.
