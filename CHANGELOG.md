@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+- Added a sample-driven project walkthrough, a dashboard screenshot and a link to Android downloads in the app.
+- Added confirmation before demo data replaces a saved report, used the actual demo date range in the coach, and clarified which features work offline.
+- Checked the release signing certificate before publishing the Android APK.
 
 - Added empty states for charts with no usable data and a visible local-coach notice when cloud AI is unavailable.
 - Validated multipart analysis fields with Zod and added downloadable synthetic PDF and XLSX statements.

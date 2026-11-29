@@ -1,6 +1,6 @@
 # FinanceIQ audit and release evidence
 
-The [2026-11-21 follow-up](#follow-up-verification-2026-11-21) below supersedes the earlier pending modern-Android verification status. The original audit remains as a historical record.
+This document records the November 17 and 21 audits. The public site has since moved to the Git-connected `finance-iq` project. For current results, see the [live app](https://finance-iq-olive.vercel.app), [web and Android CI](https://github.com/durveshk01/FinanceIQ/actions/workflows/ci.yml), and [hosted browser checks](https://github.com/durveshk01/FinanceIQ/actions/workflows/verify-live.yml).
 
 Audit date: 2026-11-17. Scope: web application, optional Express backend, financial processing, local persistence, Android, CI, source history, documentation, and deployments. All test data was synthetic. No paid infrastructure or paid AI calls were authorized or provisioned.
 
