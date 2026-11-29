@@ -21,6 +21,6 @@ services:
       - key: DATA_DIRECTORY
         value: /var/data/financeiq
       - key: ALLOW_CORS_ORIGIN
-        sync: false
+        value: "https://finance-iq-olive.vercel.app,https://localhost"
       - key: TRUST_PROXY_HOPS
         value: "1"

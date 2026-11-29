@@ -24,5 +24,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify the deployed release on desktop and mobile
         env:
-          WEB_ORIGIN: ${{ vars.FINANCEIQ_PRODUCTION_URL || github.event.deployment_status.environment_url }}
+          WEB_ORIGIN: ${{ vars.FINANCEIQ_PRODUCTION_URL || github.event.repository.homepage || github.event.deployment_status.environment_url }}
         run: npx tsx scripts/verify-live.ts "$WEB_ORIGIN"

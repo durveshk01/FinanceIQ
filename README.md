@@ -2,7 +2,7 @@
 
 Local-first statement analysis for web and Android. Import PDF (text, scanned, or password-protected), CSV, XLSX, and TXT; review transactions, reconcile balances, inspect recurring payments, model savings, and export reports.
 
-- Web deployments: https://github.com/durveshk01/FinanceIQ/deployments
+- Web: https://finance-iq-olive.vercel.app
 - Source: https://github.com/durveshk01/FinanceIQ
 - Android downloads: https://github.com/durveshk01/FinanceIQ/releases
 - Verification and known limitations: [AUDIT_REPORT.md](AUDIT_REPORT.md)
