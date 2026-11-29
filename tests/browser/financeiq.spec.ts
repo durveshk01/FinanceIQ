@@ -39,6 +39,74 @@ async function download(page: Page, button: string | RegExp) {
   return readFile(filename);
 }
 
+test("sample CSV renders all ten charts without browser errors", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("requestfailed", (request) => errors.push(request.url()));
+  await page.reload();
+  await page
+    .getByLabel("Import bank statements")
+    .setInputFiles("sample-data/financeiq-demo-statement.csv");
+  await expect(
+    page.getByRole("heading", { name: "Financial Command Center" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("img", { name: "Income vs Expenses Overview" })
+      .locator("svg.recharts-surface"),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "Analytics", exact: true }).click();
+  await expect(page.locator('[role="img"] svg.recharts-surface')).toHaveCount(
+    9,
+  );
+  expect(errors).toEqual([]);
+});
+
+test("every chart explains an empty dataset after the last transaction is excluded", async ({
+  page,
+}) => {
+  await importCsv(page, "Date,Description,Amount\n2026-04-02,Swiggy,-120");
+  await page.getByRole("tab", { name: "Transactions", exact: true }).click();
+  await page.getByRole("button", { name: "Exclude", exact: true }).click();
+  await page.getByRole("tab", { name: "Overview", exact: true }).click();
+  await expect(page.getByText("No income or expenses recorded.")).toBeVisible();
+  await page.getByRole("tab", { name: "Analytics", exact: true }).click();
+  for (const message of [
+    "No spending trend available.",
+    "No spending categories detected.",
+    "No merchant spending recorded.",
+    "No weekly outflows recorded.",
+    "No savings history available.",
+    "No active subscriptions detected.",
+    "No weekday or weekend spending recorded.",
+    "No income or expenses to forecast.",
+    "No transactions to score.",
+  ]) {
+    await expect(page.getByText(message, { exact: true })).toBeVisible();
+  }
+});
+
+for (const extension of ["pdf", "xlsx"]) {
+  test(`imports the sample ${extension} with reconciled balances`, async ({
+    page,
+  }) => {
+    await page
+      .getByLabel("Import bank statements")
+      .setInputFiles(`sample-data/financeiq-sample.${extension}`);
+    await page.getByRole("tab", { name: "Exports", exact: true }).click();
+    const report = JSON.parse(
+      (await download(page, /Structured JSON Archive/)).toString(),
+    );
+    expect(report.transactions).toHaveLength(4);
+    expect(report.balances.closing.amount).toBe(11579.5);
+  });
+}
+
 test("imports overlapping statements, persists exact balances, filters and excludes ledger rows", async ({
   page,
 }) => {
