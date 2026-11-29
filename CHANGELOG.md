@@ -5,6 +5,7 @@
 - Added empty states for charts with no usable data and a visible local-coach notice when cloud AI is unavailable.
 - Validated multipart analysis fields with Zod and added downloadable synthetic PDF and XLSX statements.
 - Required a stable environment-provided JWT signing secret, narrowed browser origins, and added backend typecheck, lint and expired-session checks.
+- Corrected the linked Vercel project, derive metadata from the production domain, and prompt for the matching Render origin. Android CI installs SDK 36 and build-tools 36.0.0 explicitly.
 - Documented web metadata and AI variables, Render persistent disk setup, and hosted restart verification.
 
 ## 0.2.0 - Resume-ready polish
