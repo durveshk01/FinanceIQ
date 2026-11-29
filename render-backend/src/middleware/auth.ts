@@ -4,16 +4,15 @@ import crypto from "node:crypto";
 import "dotenv/config";
 import { db } from "../database";
 
-if (
-  process.env.NODE_ENV === "production" &&
-  (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
-) {
-  throw new Error(
-    "Set JWT_SECRET to a private random value of at least 32 characters before starting the production backend.",
-  );
+function signingSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim().length < 32)
+    throw new Error(
+      "Set JWT_SECRET to a private random value of at least 32 characters.",
+    );
+  return secret;
 }
-const JWT_SECRET =
-  process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
+const JWT_SECRET = signingSecret();
 
 export interface AuthenticatedRequest extends Request {
   userId?: string;

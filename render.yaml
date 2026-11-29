@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: starter
     rootDir: render-backend
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /health
     disk:
@@ -21,6 +21,6 @@ services:
       - key: DATA_DIRECTORY
         value: /var/data/financeiq
       - key: ALLOW_CORS_ORIGIN
-        value: "https://financeiq-iota.vercel.app,https://localhost,http://localhost,capacitor://localhost"
+        sync: false
       - key: TRUST_PROXY_HOPS
         value: "1"

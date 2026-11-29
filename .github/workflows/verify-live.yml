@@ -1,0 +1,28 @@
+name: Verify hosted FinanceIQ
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the deployed release on desktop and mobile
+        env:
+          WEB_ORIGIN: ${{ vars.FINANCEIQ_PRODUCTION_URL || github.event.deployment_status.environment_url }}
+        run: npx tsx scripts/verify-live.ts "$WEB_ORIGIN"

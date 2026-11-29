@@ -1,3 +1,4 @@
 {
-  "name": "financeiq"
+  "framework": "nextjs",
+  "buildCommand": "npm run build"
 }

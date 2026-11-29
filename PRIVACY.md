@@ -22,7 +22,7 @@ Sign Out revokes the current server session; failures are shown rather than clai
 
 ## Optional OpenAI web coach
 
-The default coach makes no external AI calls. Enhanced coaching needs user consent plus server `ENABLE_OPENAI=true` and a private API key. Android/static builds do not offer it.
+The default coach runs locally. When cloud coaching is requested and the service lacks a key or cannot reach the provider, the client displays the local answer with a notice from the server when available. Enhanced coaching needs user consent plus server `ENABLE_OPENAI=true` and a private API key. Android/static builds do not offer it.
 
 The web request sends the question and report to the web host. The OpenAI payload uses the question, period, aggregated financial metrics, selected categories/merchants/subscriptions, forecasts, and goal titles/amounts. **It is not fully anonymized**: merchant names, goal titles, and the question can identify sensitive information. Do not put account numbers or other secrets into questions/goals. The API key remains server-side. Provider retention and billing terms apply.
 

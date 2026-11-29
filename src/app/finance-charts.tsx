@@ -96,6 +96,8 @@ export function IncomeVsExpenseChart({
   chartsReady,
   formatMoney,
 }: FinanceChartProps) {
+  if (!report.totals.income && !report.totals.expenses)
+    return <EmptyChart message="No income or expenses recorded." />;
   const data = [
     { name: "Income", amount: report.totals.income, fill: "#22C55E" },
     { name: "Expenses", amount: report.totals.expenses, fill: "#E50914" },
@@ -314,6 +316,8 @@ export function MonthlyCashFlowChart({
   chartsReady,
   formatMoney,
 }: FinanceChartProps) {
+  if (!report.weeklyTrend.length)
+    return <EmptyChart message="No weekly outflows recorded." />;
   const data = report.weeklyTrend.slice(-6).map((item, idx) => ({
     week: `W${idx + 1}`,
     outflow: item.amount,
@@ -371,6 +375,8 @@ export function SavingsTrendChart({
     const month = transaction.date.slice(0, 7);
     monthlyNet.set(month, (monthlyNet.get(month) ?? 0) + transaction.amount);
   }
+  if (!monthlyNet.size)
+    return <EmptyChart message="No savings history available." />;
   let cumulative = 0;
   const observed: { month: string; cumulative: number }[] = [];
   for (const [month, amount] of [...monthlyNet.entries()].sort(([a], [b]) =>
@@ -505,7 +511,9 @@ export function WeekendWeekdayChart({
   formatMoney,
 }: FinanceChartProps) {
   const { weekend, weekday } = report.weekendVsWeekday;
-  const total = weekend + weekday || 1;
+  const total = weekend + weekday;
+  if (!total)
+    return <EmptyChart message="No weekday or weekend spending recorded." />;
   const data = [
     {
       name: "Weekdays (Mon-Fri)",
@@ -574,6 +582,8 @@ export function ForecastChart({
   chartsReady,
   formatMoney,
 }: FinanceChartProps) {
+  if (!report.totals.income && !report.totals.expenses)
+    return <EmptyChart message="No income or expenses to forecast." />;
   const data = [
     {
       period: "Current Monthly Run-Rate",
@@ -643,6 +653,8 @@ export function ForecastChart({
 
 // 10. Financial Health Components Radar/Bar Chart
 export function HealthHistoryChart({ report, chartsReady }: FinanceChartProps) {
+  if (!report.totals.totalTransactions || !report.health.breakdown.length)
+    return <EmptyChart message="No transactions to score." />;
   const data = report.health.breakdown.map((item) => ({
     factor: item.factor,
     score: item.score,

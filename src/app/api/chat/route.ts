@@ -50,6 +50,10 @@ export async function POST(request: Request) {
         answer: localAnswer,
         source: "local",
         aiConsented: allowAiSharing,
+        ...(allowAiSharing && {
+          notice:
+            "Cloud AI is not configured. Showing the local coach's answer.",
+        }),
       },
       { headers: PRIVATE_HEADERS },
     );
@@ -122,8 +126,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        answer: response.output_text || localAnswer,
-        source: "openai",
+        answer: response.output_text?.trim() || localAnswer,
+        source: response.output_text?.trim() ? "openai" : "local",
         aiConsented: true,
       },
       { headers: PRIVATE_HEADERS },
@@ -133,7 +137,12 @@ export async function POST(request: Request) {
       reason: error instanceof Error ? error.name : "unknown",
     });
     return NextResponse.json(
-      { answer: localAnswer, source: "local", aiConsented: allowAiSharing },
+      {
+        answer: localAnswer,
+        source: "local",
+        aiConsented: allowAiSharing,
+        notice: "Cloud AI is unavailable. Showing the local coach's answer.",
+      },
       { headers: PRIVATE_HEADERS },
     );
   }

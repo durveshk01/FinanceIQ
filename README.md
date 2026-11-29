@@ -2,7 +2,7 @@
 
 Local-first statement analysis for web and Android. Import PDF (text, scanned, or password-protected), CSV, XLSX, and TXT; review transactions, reconcile balances, inspect recurring payments, model savings, and export reports.
 
-- Web: https://financeiq-iota.vercel.app
+- Web deployments: https://github.com/durveshk01/FinanceIQ/deployments
 - Source: https://github.com/durveshk01/FinanceIQ
 - Android downloads: https://github.com/durveshk01/FinanceIQ/releases
 - Verification and known limitations: [AUDIT_REPORT.md](AUDIT_REPORT.md)
@@ -42,7 +42,9 @@ npm --prefix render-backend ci
 npm run dev
 ```
 
-Open http://localhost:3000. The optional backend runs separately:
+Open http://localhost:3000. The synthetic CSV, PDF and XLSX files in `sample-data/` can be imported directly.
+
+For optional sync, copy `render-backend/.env.example` to `render-backend/.env`. Generate a signing secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and set `JWT_SECRET` in that private file. Start the backend in a second terminal:
 
 ```sh
 npm --prefix render-backend run dev
@@ -57,6 +59,8 @@ npm run lint
 npm run format:check
 npm run typecheck
 npm run test:all
+npm --prefix render-backend run typecheck
+npm --prefix render-backend run lint
 npm --prefix render-backend run build
 npm run build
 npx playwright install chromium

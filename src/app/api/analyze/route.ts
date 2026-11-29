@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { NextResponse } from "next/server";
 import { buildReport } from "@/lib/finance-engine";
 import {
@@ -21,6 +22,11 @@ import {
 
 export const runtime = "nodejs";
 
+const uploadForm = z.object({
+  files: z.array(z.instanceof(File)),
+  pdfPassword: z.string().max(256, "Invalid PDF password.").nullable(),
+});
+
 export async function POST(request: Request) {
   const limited = rateLimit({
     key: `analyze:${getClientIp(request)}`,
@@ -41,17 +47,15 @@ export async function POST(request: Request) {
   } catch (error) {
     return requestErrorResponse(error);
   }
-  const files = form
-    .getAll("files")
-    .filter((file): file is File => file instanceof File);
+  const fields = uploadForm.safeParse({
+    files: form.getAll("files"),
+    pdfPassword: form.get("pdfPassword"),
+  });
+  if (!fields.success)
+    return errorResponse(fields.error.issues[0].message, 400);
+  const { files, pdfPassword: password } = fields.data;
   const validation = validateUploadFiles(files);
   if (!validation.ok) return errorResponse(validation.message, 400);
-  const password = form.get("pdfPassword");
-  if (
-    password !== null &&
-    (typeof password !== "string" || password.length > 256)
-  )
-    return errorResponse("Invalid PDF password.", 400);
 
   try {
     const results: ParseResult[] = [];
