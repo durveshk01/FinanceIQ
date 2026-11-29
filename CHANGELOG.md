@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added empty states for charts with no usable data and a visible local-coach notice when cloud AI is unavailable.
+- Validated multipart analysis fields with Zod and added downloadable synthetic PDF and XLSX statements.
+- Required a stable environment-provided JWT signing secret, narrowed browser origins, and added backend typecheck, lint and expired-session checks.
+- Documented web metadata and AI variables, Render persistent disk setup, and hosted restart verification.
+
 ## 0.2.0 - Resume-ready polish
 
 - Added public demo messaging and synthetic sample data.

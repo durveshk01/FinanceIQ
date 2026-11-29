@@ -6,7 +6,17 @@ Reuse Vercel project `financeiq` in scope `durvesh-s-projects1`; do not create a
 
 Web builds use `tsconfig.build.json` to check the application without importing verification helpers or the optional backend. The full `npm run typecheck` remains part of CI after both projects' dependencies are installed. The package's Node range supports the tested 22 and 24 LTS lines and prevents deployment from automatically selecting an untested major version.
 
-After local validation, deploy the linked repository with the Vercel CLI:
+In the Vercel dashboard select the existing `financeiq` project. Under Settings → Git connect `durveshk01/FinanceIQ`, production branch `main`. Set the root directory to the repository root, framework to Next.js, install command to `npm ci`, and build command to `npm run build`. Set these Production environment values and deploy the verified commit from Deployments.
+
+| Variable              | Production setting                                                           |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL` | `https://financeiq-iota.vercel.app`, the public origin used in page metadata |
+| `ENABLE_OPENAI`       | `false` for local coaching or `true` to enable consented provider requests   |
+| `OPENAI_API_KEY`      | Private OpenAI project key, required only for enhanced coaching              |
+| `OPENAI_MODEL`        | `gpt-4.1-mini` by default, or an available Responses API model               |
+| `TRUST_PROXY_HEADERS` | `false` for direct hosting. Vercel ingress is detected automatically.        |
+
+Alternatively deploy from a checkout linked to the same project:
 
 ```sh
 npx vercel deploy --prod --yes --scope durvesh-s-projects1
@@ -33,9 +43,17 @@ Production startup requires:
 
 `render.yaml` supplies these defaults for one Render service, using **paid `starter` and a 1 GB persistent disk**. Applying this blueprint can incur costs. Do not apply it without explicit authorization. A free ephemeral Render filesystem can lose accounts and synchronized data during redeploy/restart and is not a valid production substitute.
 
-Build: `npm ci && npm run build` within `render-backend`; start: `npm start`; health: `/health`. Healthy output includes `status: ok` and `storage: persistent-file`. HTTP 503 means storage is unavailable. The health check verifies filesystem access, not an external backup or recovery procedure.
+Build: `npm ci --include=dev && npm run build` within `render-backend`; start: `npm start`; health: `/health`. Healthy output includes `status: ok` and `storage: persistent-file`. HTTP 503 means storage is unavailable. The health check verifies filesystem access, not an external backup or recovery procedure.
 
 Allowlist the stable web alias and the origins actually used by Capacitor (`https://localhost`, `http://localhost`, or `capacitor://localhost` as appropriate). Add preview/custom origins deliberately, not `*`. Missing Origin is allowed for bearer-authenticated native/non-browser clients; CORS is not authentication.
+
+### Apply the Render blueprint
+
+1. Open Render Dashboard → New → Blueprint. Select `durveshk01/FinanceIQ`, branch `main`, and the repository-root `render.yaml`. For an existing blueprint, use its Sync action.
+2. Review the Starter instance and 1 GB disk price. Apply the blueprint to provision one service. It generates `JWT_SECRET`, mounts `/var/data/financeiq`, sets `NODE_ENV=production`, `PORT=10000`, and `TRUST_PROXY_HOPS=1`. The allowlist contains `https://financeiq-iota.vercel.app` and the configured Android origin `https://localhost`. Update the web origin if you use another domain.
+3. Copy the HTTPS URL from the Render service page. Run `curl -i https://YOUR-SERVICE.onrender.com/health`. Expect HTTP 200 and `storage: persistent-file`.
+4. In the web app open **Privacy & Sync**, enter the service URL, register a test account, allow uploads and sync a synthetic report. Restart the Render service. In a new browser profile sign in to the same account, register the device and download the report. Confirm the transaction count and closing balance.
+5. With cloud AI enabled on Vercel, disable local-only mode and allow AI sharing for a synthetic report. Ask for net savings and inspect the `/api/chat` response for `source: openai`. With the key unset, redeploy and verify the local answer and configuration notice.
 
 ### Storage and upgrade rules
 
