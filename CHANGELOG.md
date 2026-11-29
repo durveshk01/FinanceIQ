@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed the Android cold-restart check to scroll within the emulator screen and verify the restored statement's dates and transaction count.
+
 ## 1.1.0
 
 - Added a sample-driven project walkthrough, a dashboard screenshot and a link to Android downloads in the app.

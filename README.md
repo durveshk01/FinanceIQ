@@ -63,4 +63,6 @@ npm run test:browser
 
 The browser suite runs on desktop and at 375 px. It exercises sample imports, rendered and empty charts, goals, exports, backups and consent-based sync. A separate workflow opens the deployed site and checks the hosted UI and parsing APIs. [CI runs](https://github.com/durveshk01/FinanceIQ/actions/workflows/ci.yml) · [Production browser checks](https://github.com/durveshk01/FinanceIQ/actions/workflows/verify-live.yml)
 
+The published v1.1.0 APK passed an offline workflow on an Android 15 emulator. It imported CSV, Excel, encrypted PDF and scanned PDF statements, exported four formats and restored a backup. After a cold restart, the restored report still showed all four fixture transactions for April 1–4, 2026. [Signed APK and checksum](https://github.com/durveshk01/FinanceIQ/releases/tag/v1.1.0)
+
 To build a debug APK, install JDK 21, Android SDK 36 and build-tools 36.0.0, then run `npm run build:android -- --debug`. The script exports the web client, syncs Capacitor and writes the APK and checksum to `dist/android/`. The release notes explain the signing change for existing v1.0.0 installations. [Android releases](https://github.com/durveshk01/FinanceIQ/releases) · [Security](SECURITY.md) · [MIT license](LICENSE)
