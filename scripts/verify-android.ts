@@ -61,6 +61,7 @@ function device(...argv: string[]) {
 async function main() {
   await mkdir(assets, { recursive: true });
   await mkdir(diagnostics, { recursive: true });
+  const expectedReport = fixtureReport();
   await writeFile(path.join(assets, "statement.csv"), statementCsv);
   await writeFile(
     path.join(assets, "encrypted.pdf"),
@@ -72,7 +73,7 @@ async function main() {
   );
   await writeFile(
     path.join(assets, "statement.xlsx"),
-    new Uint8Array((await reportToXlsx(fixtureReport())) as ArrayBuffer),
+    new Uint8Array((await reportToXlsx(expectedReport)) as ArrayBuffer),
   );
   assert.equal(device("get-state").trim(), "device");
   assert.equal(
@@ -181,6 +182,14 @@ async function main() {
       "-n",
       "com.durvesh.financeiq/.MainActivity",
     );
+    const sizes = [...device("shell", "wm", "size").matchAll(/(\d+)x(\d+)/g)];
+    const display = sizes.at(-1); // The override size follows the physical size.
+    assert.ok(display, "Unable to read emulator display dimensions.");
+    const centerX = String(Math.round(Number(display[1]) / 2));
+    const swipeY = (fraction: number) =>
+      String(Math.round(Number(display[2]) * fraction));
+    const period = `Period: ${expectedReport.period.startDate} to ${expectedReport.period.endDate}`;
+    const count = `${expectedReport.totals.totalTransactions} transactions`;
     let coldStart = "";
     for (let attempt = 0; attempt < 30; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -192,17 +201,27 @@ async function main() {
       );
       if (dump.includes("dumped to")) {
         coldStart = device("shell", "cat", "/sdcard/financeiq-cold-start.xml");
-        if (coldStart.includes("Financial Command Center")) break;
+        if (coldStart.includes(period) && coldStart.includes(count)) break;
       }
-      device("shell", "input", "swipe", "540", "1900", "540", "600", "300");
+      // Swiping from the bottom edge invokes Android's Home gesture.
+      device(
+        "shell",
+        "input",
+        "swipe",
+        centerX,
+        swipeY(0.72),
+        centerX,
+        swipeY(0.4),
+        "300",
+      );
     }
     await writeFile(path.join(diagnostics, "cold-start.xml"), coldStart);
     assert.ok(
-      coldStart.includes("Financial Command Center"),
+      coldStart.includes(period) && coldStart.includes(count),
       "The restored report did not survive a cold process restart offline.",
     );
     console.log(
-      "Native cold process restart retained the restored report offline.",
+      `Native cold process restart retained the restored report offline. ${period}, ${count}.`,
     );
   } finally {
     await writeFile(
